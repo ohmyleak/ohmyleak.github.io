@@ -793,13 +793,6 @@
             </select>
         </div>
 
-        <div class="setting-box">
-            <div>
-                <p style="margin:0; font-weight:bold;">Istanza Piped Custom</p>
-                <p style="margin:5px 0 0; font-size:0.8rem; color:var(--text-dim);">Backend Piped usato per ricerca e streaming audio.</p>
-            </div>
-            <input type="text" id="piped-instance-input" value="https://pipedapi.kavin.rocks" onchange="updatePipedInstance(this.value)" style="background:rgba(255,255,255,0.08); border:1px solid var(--card-border); color:white; padding:8px 12px; border-radius:10px; font-size:0.8rem;">
-        </div>
     </div>
 
     <!-- DETTAGLIO PLAYLIST -->
@@ -1386,71 +1379,78 @@
     </script>
 
     <script>
-        const ALL_SONGS = [
-            { id: 0, title: 'Da zero', artist: 'Nayt', img: 'https://casadeldiscofaenza.it/wp-content/uploads/2025/01/71SP04tsQlL._UF10001000_QL80_.jpg', file: 'music/dazero.mp3' },
-            { id: 1, title: '!ly', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/!ly.mp3' },
-            { id: 2, title: 'molecole', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/molecole.mp3' },
-            { id: 3, title: 'Lulu (Acoustic Version)', artist: 'Nayt', img: 'https://i.scdn.co/image/ab67616d0000b2736600447524f7d66357f76a45', file: 'music/Lulu.mp3' },
-            { id: 4, title: 'm12ano', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/m12ano.m4a' },
-            { id: 5, title: 'prendimi le mani', artist: 'Thasup', img: 'https://images.genius.com/00a8e2a530baab2119690325d1dc26f7.1000x1000x1.png', file: 'music/prendimilemani.m4a' },
-            { id: 6, title: 'come t! vorre!', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/comet!vorre!.m4a' },
-            { id: 7, title: 'Star Shopping', artist: 'Lil Peep', img: 'https://www.lafeltrinelli.it/images/5056167179368_0_0_536_0_75.jpg', file: 'music/StarShopping.mp3' },
-            { id: 8, title: 'spigoli', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b273d8809150b1ecf8f30983e353', file: 'music/spigoli.m4a' },
-            { id: 9, title: 'gRaZie A Dio', artist: 'Thasup', img: 'https://m.media-amazon.com/images/I/51kdAxf6o4L._UXNaN_FMjpg_QL85_.jpg', file: 'music/grazieadio.m4a' },
-            { id: 10, title: 'occh1 purpl3', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/occh1purpl3.m4a' },
-            { id: 11, title: 'siLLy cUp', artist: 'Thasup', img: 'https://images.genius.com/498b5dbfe43edac6d9a2381138ad3ff5.1000x1000x1.png', file: 'music/sillycup.mp3' },
-            { id: 12, title: 'Reflections', artist: 'The Neighbourhood', img: 'https://i.scdn.co/image/ab67616d0000b2739b6ac98a52f62d5cb473da40', file: 'music/reflections.mp3' },
-            { id: 13, title: 'Egli è il Re', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/eglièilre.m4a' },
-            { id: 14, title: 'Posto mio', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/postomio.m4a' },
-            { id: 15, title: 'Bless su bless', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/blesssubless.m4a' },
-            { id: 16, title: 'Back to back', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/backtoback.m4a' },
-            { id: 17, title: 'Come polvere', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/comepolvere.m4a' },
-            { id: 18, title: 'So che ci sei', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/sochecisei.m4a' },
-            { id: 19, title: 'One king', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/oneking.m4a' },
-            { id: 20, title: 'Occhi miei', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', file: 'music/occhimiei.m4a' },
-            { id: 21, title: 'Come fa1', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/comefa1.m4a' },
-            { id: 22, title: '2ollipop', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/2ollipop.m4a' },
-            { id: 23, title: 'Pers0na2', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/pers0na2.m4a' },
-            { id: 24, title: 'Scuol4', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/scuol4.m4a' },
-            { id: 25, title: '5olo', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/5olo.m4a' },
-            { id: 26, title: '6itch Remix', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/6itchremix.m4a' },
-            { id: 27, title: 'Blun7 a Swishland', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/blun7aswishland.m4a' },
-            { id: 28, title: 'M8nstar', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/m8nstar.m4a' },
-            { id: 29, title: 'Oh 9od', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/oh9od.m4a' },
-            { id: 30, title: 'Gua10', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/gua10.m4a' },
-            { id: 31, title: 'Parano1a K1d', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/parano1ak1d.m4a' },
-            { id: 32, title: 'No14', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/no14.m4a' },
-            { id: 33, title: 'Ch1 5ei te', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/ch15eite.m4a' },
-            { id: 34, title: 'Sw1n6o', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/sw1n6o.m4a' },
-            { id: 35, title: '7rapper ma1', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/7rapperma1.m4a' },
-            { id: 36, title: '8rosk1', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/8rosk1.m4a' },
-            { id: 37, title: 'Bubb1e 9um', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', file: 'music/bubb1e9um.m4a' },
-            { id: 38, title: 'mar+e', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/mar+e.m4a' },
-            { id: 39, title: 'okk@pp@', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/okk@pp@.m4a' },
-            { id: 40, title: 'l%p', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/l%p.m4a' },
-            { id: 41, title: '_bilico_', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/_bilico_.m4a' },
-            { id: 42, title: 'r()t()nda', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/r()t()nda.m4a' },
-            { id: 43, title: 'ye@h', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/ye@h.m4a' },
-            { id: 44, title: 'come t! vorre!', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/come t! vorre!.m4a' },
-            { id: 45, title: 'rock & rolla', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/rock & rolla.m4a' },
-            { id: 46, title: 'sci@ll@', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/sci@ll@.m4a' },
-            { id: 47, title: 'r!va', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/r!va.m4a' },
-            { id: 48, title: 'mi @mi o è f@ke', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/mi @mi o è f@ke.m4a' },
-            { id: 49, title: 's!r!', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/s!r!.m4a' },
-            { id: 50, title: 'b@by nel bed', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/b@by nel bed.m4a' },
-            { id: 51, title: 'cas!no nella m!a testa', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/cas!no nella m!a testa.m4a' },
-            { id: 52, title: 'w()ah', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/w()ah.m4a' },
-            { id: 53, title: 'c!ao', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/c!ao.m4a' },
-            { id: 54, title: '+ bla se c’è bling', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/bling.m4a' },
-            { id: 55, title: 'm%n', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', file: 'music/m%n.m4a' },
-            { id: 56, title: '396', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', file: 'music/396.m4a' },
-            { id: 57, title: '417', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', file: 'music/417.m4a' },
-            { id: 58, title: '528', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', file: 'music/528.m4a' },
-            { id: 59, title: '639', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', file: 'music/639.m4a' },
-            { id: 60, title: '741', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', file: 'music/741.m4a' },
-            { id: 61, title: '852', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', file: 'music/852.m4a' },
-            { id: 62, title: '963', artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', file: 'music/963.m4a' }
+        const SONG_DATA = [
+            // Aggiungi una canzone inserendo solo: [titolo, artista, copertina, percorsoFile]
+            ['Da zero', 'Nayt', 'https://casadeldiscofaenza.it/wp-content/uploads/2025/01/71SP04tsQlL._UF10001000_QL80_.jpg', 'music/dazero.mp3'],
+            ['!ly', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/!ly.mp3'],
+            ['molecole', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/molecole.mp3'],
+            ['Lulu (Acoustic Version)', 'Nayt', 'https://i.scdn.co/image/ab67616d0000b2736600447524f7d66357f76a45', 'music/Lulu.mp3'],
+            ['m12ano', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/m12ano.m4a'],
+            ['prendimi le mani', 'Thasup', 'https://images.genius.com/00a8e2a530baab2119690325d1dc26f7.1000x1000x1.png', 'music/prendimilemani.m4a'],
+            ['come t! vorre!', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/comet!vorre!.m4a'],
+            ['Star Shopping', 'Lil Peep', 'https://www.lafeltrinelli.it/images/5056167179368_0_0_536_0_75.jpg', 'music/StarShopping.mp3'],
+            ['spigoli', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b273d8809150b1ecf8f30983e353', 'music/spigoli.m4a'],
+            ['gRaZie A Dio', 'Thasup', 'https://m.media-amazon.com/images/I/51kdAxf6o4L._UXNaN_FMjpg_QL85_.jpg', 'music/grazieadio.m4a'],
+            ['occh1 purpl3', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/occh1purpl3.m4a'],
+            ['siLLy cUp', 'Thasup', 'https://images.genius.com/498b5dbfe43edac6d9a2381138ad3ff5.1000x1000x1.png', 'music/sillycup.mp3'],
+            ['Reflections', 'The Neighbourhood', 'https://i.scdn.co/image/ab67616d0000b2739b6ac98a52f62d5cb473da40', 'music/reflections.mp3'],
+            ['Egli è il Re', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/eglièilre.m4a'],
+            ['Posto mio', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/postomio.m4a'],
+            ['Bless su bless', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/blesssubless.m4a'],
+            ['Back to back', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/backtoback.m4a'],
+            ['Come polvere', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/comepolvere.m4a'],
+            ['So che ci sei', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/sochecisei.m4a'],
+            ['One king', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/oneking.m4a'],
+            ['Occhi miei', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27328e7b38336741497d25ea100', 'music/occhimiei.m4a'],
+            ['Come fa1', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/comefa1.m4a'],
+            ['2ollipop', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/2ollipop.m4a'],
+            ['Pers0na2', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/pers0na2.m4a'],
+            ['Scuol4', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/scuol4.m4a'],
+            ['5olo', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/5olo.m4a'],
+            ['6itch Remix', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/6itchremix.m4a'],
+            ['Blun7 a Swishland', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/blun7aswishland.m4a'],
+            ['M8nstar', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/m8nstar.m4a'],
+            ['Oh 9od', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/oh9od.m4a'],
+            ['Gua10', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/gua10.m4a'],
+            ['Parano1a K1d', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/parano1ak1d.m4a'],
+            ['No14', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/no14.m4a'],
+            ['Ch1 5ei te', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/ch15eite.m4a'],
+            ['Sw1n6o', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/sw1n6o.m4a'],
+            ['7rapper ma1', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/7rapperma1.m4a'],
+            ['8rosk1', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/8rosk1.m4a'],
+            ['Bubb1e 9um', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', 'music/bubb1e9um.m4a'],
+            ['mar+e', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/mar+e.m4a'],
+            ['okk@pp@', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/okk@pp@.m4a'],
+            ['l%p', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/l%p.m4a'],
+            ['_bilico_', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/_bilico_.m4a'],
+            ['r()t()nda', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/r()t()nda.m4a'],
+            ['ye@h', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/ye@h.m4a'],
+            ['come t! vorre!', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/come t! vorre!.m4a'],
+            ['rock & rolla', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/rock & rolla.m4a'],
+            ['sci@ll@', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/sci@ll@.m4a'],
+            ['r!va', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/r!va.m4a'],
+            ['mi @mi o è f@ke', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/mi @mi o è f@ke.m4a'],
+            ['s!r!', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/s!r!.m4a'],
+            ['b@by nel bed', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/b@by nel bed.m4a'],
+            ['cas!no nella m!a testa', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/cas!no nella m!a testa.m4a'],
+            ['w()ah', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/w()ah.m4a'],
+            ['c!ao', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/c!ao.m4a'],
+            ['+ bla se c’è bling', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/bling.m4a'],
+            ['m%n', 'Thasup', 'https://i.scdn.co/image/ab67616d0000b2732f362ec65a3b674cdebd19e1', 'music/m%n.m4a'],
+            ['396', 'Thasup', 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', 'music/396.m4a'],
+            ['417', 'Thasup', 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', 'music/417.m4a'],
+            ['528', 'Thasup', 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', 'music/528.m4a'],
+            ['639', 'Thasup', 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', 'music/639.m4a'],
+            ['741', 'Thasup', 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', 'music/741.m4a'],
+            ['852', 'Thasup', 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', 'music/852.m4a'],
+            ['963', 'Thasup', 'https://i.scdn.co/image/ab67616d0000e1a34fa78b565f58cfc9cd161d1f', 'music/963.m4a']
         ];
+
+        // Gli ID vengono assegnati automaticamente in base alla posizione.
+        // Mantieni l'ordine attuale per non cambiare gli ID già usati nelle playlist.
+        const ALL_SONGS = SONG_DATA.map(([title, artist, img, file], id) => ({
+            id, title, artist, img, file
+        }));
 
         const ALBUM_DATA = {
             '23 6451': { artist: 'Thasup', img: 'https://i.scdn.co/image/ab67616d0000b27337baa3bdecc1dc19f7364d82', tracks: ['m12ano', 'occh1 purpl3', 'Come fa1', '2ollipop', 'Scuol4', '5olo', '6itch Remix', 'Blun7 a Swishland', 'M8nstar', 'Oh 9od', 'Gua10', 'Parano1a K1d', 'No14', 'Ch1 5ei te', 'Sw1n6o', '7rapper ma1', '8rosk1', 'Bubb1e 9um', 'Pers0na2'] },
@@ -1515,10 +1515,6 @@
 
         const audio = document.getElementById('audio-engine');
 
-        function updatePipedInstance(url) {
-            if (url) pipedInstance = url.replace(/\/$/, "");
-        }
-
         function showLoadingState() {
             document.getElementById('m-play-icon').className = 'fas fa-spinner fa-spin';
             document.getElementById('p-play-icon').className = 'fas fa-spinner fa-spin';
@@ -1532,6 +1528,14 @@
         function showPausedState() {
             document.getElementById('m-play-icon').className = 'fas fa-play';
             document.getElementById('p-play-icon').className = 'fas fa-play';
+        }
+
+        async function resumeAudioContextIfNeeded() {
+            if (!audioCtx) return;
+            if (audioCtx.state !== 'running') {
+                try { await audioCtx.resume(); }
+                catch (error) { console.warn('AudioContext non ripristinato:', error); }
+            }
         }
 
         function initAudioContext() {
@@ -1671,6 +1675,11 @@
             audio.onplaying = () => showPlayingState();
             audio.onpause = () => showPausedState();
 
+            // Ripristina la catena EQ/audio dopo sospensioni del browser o cambio traccia in background.
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !audio.paused) resumeAudioContextIfNeeded();
+            });
+
             audio.ontimeupdate = () => {
                 const nowTime = Number(audio.currentTime) || 0;
                 const delta = nowTime - lastTrackedAudioTime;
@@ -1730,7 +1739,7 @@
             if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            const navEl = document.getElementById('nav-' + pageId);
+            const navEl = document.getElementById('nav-' + pageId) || (pageId === 'library' ? document.getElementById('nav-lib') : null);
             if (navEl) navEl.classList.add('active');
 
             if (pageId === 'library') window.renderPlaylists();
@@ -2399,6 +2408,9 @@
             // Prova immediatamente: se il browser ha perso il gesto utente durante il fetch,
             // il pulsante Play rimane disponibile e l'utente può avviare lo stream senza ricaricare.
             try {
+                // Su mobile il browser può sospendere Web Audio quando lo schermo si spegne.
+                // Riattiviamo il contesto prima di ogni nuovo brano della coda.
+                await resumeAudioContextIfNeeded();
                 await audio.play();
                 showPlayingState();
                 if (fadeInOnNextPlay) {
