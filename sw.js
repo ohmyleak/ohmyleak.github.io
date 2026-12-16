@@ -51,7 +51,7 @@ const MUSIC_ASSETS = [
     'music/mar+e.m4a',
     'music/okk@pp@.m4a',
     'music/l%p.m4a',
-    '_bilico_.m4a',
+    'music/_bilico_.m4a',
     'music/r()t()nda.m4a',
     'music/ye@h.m4a',
     'music/come t! vorre!.m4a',
