@@ -1051,6 +1051,17 @@
             </select>
         </div>
 
+        <div class="setting-box">
+            <div>
+                <p style="margin:0; font-weight:bold;">Crossfade Reale</p>
+                <p style="margin:5px 0 0; font-size:0.8rem; color:var(--text-dim);">Sovrappone dolcemente le tracce solo a schermo attivo (mai in background).</p>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="crossfade-toggle" checked onchange="window.toggleCrossfade(this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+
     </div>
 
     <!-- DETTAGLIO PLAYLIST -->
@@ -1218,6 +1229,7 @@
     </div>
 
     <audio id="audio-engine" crossorigin="anonymous"></audio>
+    <audio id="audio-engine-2" crossorigin="anonymous"></audio>
 
     <nav class="bottom-nav">
         <div class="nav-item active" id="nav-home" onclick="showPage('home')"><i class="fas fa-home"></i><span>Home</span></div>
@@ -1771,7 +1783,181 @@
 
         let audioCtx, audioSource, eqLow, eqMid, eqHigh;
 
-        const audio = document.getElementById('audio-engine');
+        const audioA = document.getElementById('audio-engine');
+        const audioB = document.getElementById('audio-engine-2');
+        let audio = audioA;
+        let inactiveAudio = audioB;
+        let isCrossfading = false;
+        let crossfadeEnabled = localStorage.getItem('purpl3l3an_crossfade') !== 'false';
+        let crossfadeInterval = null;
+        let audioSourceB = null;
+        const CROSSFADE_DURATION_SEC = 3.5;
+
+        window.toggleCrossfade = function(enabled) {
+            crossfadeEnabled = !!enabled;
+            localStorage.setItem('purpl3l3an_crossfade', String(crossfadeEnabled));
+            if (!crossfadeEnabled && crossfadeInterval) {
+                clearInterval(crossfadeInterval);
+                crossfadeInterval = null;
+                isCrossfading = false;
+                inactiveAudio.pause();
+                audio.volume = Number(document.getElementById('vol-slider')?.value ?? lastVolume ?? 1);
+            }
+        };
+
+        function attachAudioEvents(el) {
+            el.onloadstart = () => { if (el === audio) showLoadingState(); };
+            el.onwaiting = () => { if (el === audio) showLoadingState(); };
+            el.oncanplay = () => { if (el === audio && !el.paused) showPlayingState(); };
+            el.onplaying = () => {
+                if (el !== audio) return;
+                showPlayingState();
+                if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+            };
+            el.onpause = () => {
+                if (el !== audio || isCrossfading) return;
+                showPausedState();
+                if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+            };
+            el.onerror = () => {
+                if (el !== audio) return;
+                const mediaError = el.error;
+                console.error('Errore riproduzione audio:', mediaError ? { code: mediaError.code, message: mediaError.message } : 'errore sconosciuto');
+                const candidates = window.__pipedAudioCandidates || [];
+                const currentId = currentQueue[currentIndex] && currentQueue[currentIndex].id;
+                if (candidates.length && window.__pipedSongId === currentId && window.__pipedAudioCandidateIndex < candidates.length - 1) {
+                    window.__pipedAudioCandidateIndex++;
+                    const next = candidates[window.__pipedAudioCandidateIndex];
+                    el.src = next.url;
+                    el.load();
+                    el.play().then(() => showPlayingState()).catch(() => showPausedState());
+                    return;
+                }
+                const song = currentQueue[currentIndex];
+                if (song && song.isYouTube && song.videoId && !window.__pipedSwitchingInstance) {
+                    window.__pipedSwitchingInstance = true;
+                    retryPipedOnAnotherInstance(song).finally(() => { window.__pipedSwitchingInstance = false; });
+                    return;
+                }
+                showPausedState();
+            };
+            el.ontimeupdate = () => {
+                if (el !== audio) return;
+                const nowTime = Number(el.currentTime) || 0;
+                const delta = nowTime - lastTrackedAudioTime;
+                if (!el.paused && delta > 0 && delta <= 3) recordListeningSeconds(delta);
+                lastTrackedAudioTime = nowTime;
+                if (!el.duration || isNaN(el.duration)) return;
+                const pct = (el.currentTime / el.duration) * 100;
+                document.getElementById('progress-bar').style.width = pct + '%';
+                document.getElementById('current-time').innerText = formatTime(el.currentTime);
+                document.getElementById('total-duration').innerText = formatTime(el.duration);
+
+                if (syncedLyrics.length > 0) {
+                    updateLyricsHighlight(el.currentTime);
+                }
+
+                // Trigger real crossfade ONLY when screen is active, not looping, and >= 2 tracks in queue
+                const remaining = el.duration - el.currentTime;
+                if (
+                    crossfadeEnabled &&
+                    !document.hidden &&
+                    !isLoop &&
+                    !isCrossfading &&
+                    currentQueue.length > 1 &&
+                    el.duration > CROSSFADE_DURATION_SEC + 3 &&
+                    remaining <= CROSSFADE_DURATION_SEC &&
+                    remaining > 0.2
+                ) {
+                    const nextSongCandidate = currentQueue[(currentIndex + 1) % currentQueue.length];
+                    if (nextSongCandidate && !nextSongCandidate.isYouTube && nextSongCandidate.file) {
+                        startRealCrossfade();
+                    }
+                }
+            };
+            el.onended = () => {
+                if (el !== audio || isCrossfading) return;
+                if (isLoop) {
+                    el.currentTime = 0;
+                    el.play().catch(() => {});
+                    return;
+                }
+                if (currentQueue.length > 0) {
+                    currentIndex = (currentIndex + 1) % currentQueue.length;
+                    fadeInOnNextPlay = false;
+                    prepareAndPlaySong({ instant: true });
+                }
+            };
+        }
+
+        function startRealCrossfade() {
+            if (isCrossfading || document.hidden || currentQueue.length < 2) return;
+            const nextIndex = (currentIndex + 1) % currentQueue.length;
+            const nextSong = currentQueue[nextIndex];
+            if (!nextSong || nextSong.isYouTube || !nextSong.file) return;
+
+            isCrossfading = true;
+            const outEl = audio;
+            const inEl = inactiveAudio;
+            const targetVol = Math.max(0, Math.min(1, Number(document.getElementById('vol-slider')?.value ?? lastVolume ?? 1)));
+            const startOutVol = outEl.volume;
+
+            inEl.pause();
+            inEl.removeAttribute('crossorigin');
+            inEl.preload = 'auto';
+            inEl.src = nextSong.file;
+            inEl.currentTime = 0;
+            inEl.volume = 0;
+
+            inEl.play().then(() => {
+                // Swap active deck immediately so UI/controls point to incoming track
+                audio = inEl;
+                inactiveAudio = outEl;
+                currentIndex = nextIndex;
+                lastTrackedAudioTime = 0;
+
+                addToRecentTracks(nextSong);
+                window.playCounts[nextSong.id] = (window.playCounts[nextSong.id] || 0) + 1;
+                window.savePlayCountsToCloud();
+                updatePlayerUI(nextSong);
+                extractDynamicColor(nextSong.img);
+                updatePlayerFavoriteState();
+                updateUpNextUI();
+                showPlayingState();
+
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: nextSong.title,
+                        artist: nextSong.artist,
+                        artwork: [{ src: nextSong.img, sizes: '512x512', type: 'image/png' }]
+                    });
+                    navigator.mediaSession.playbackState = 'playing';
+                }
+
+                const startedAt = Date.now();
+                const durationMs = CROSSFADE_DURATION_SEC * 1000;
+                clearInterval(crossfadeInterval);
+                crossfadeInterval = setInterval(() => {
+                    const p = Math.min(1, (Date.now() - startedAt) / durationMs);
+                    // Equal-power curve for smooth crossfade
+                    outEl.volume = Math.max(0, startOutVol * Math.cos(p * Math.PI * 0.5));
+                    inEl.volume = Math.min(targetVol, targetVol * Math.sin(p * Math.PI * 0.5));
+
+                    if (p >= 1 || document.hidden) {
+                        clearInterval(crossfadeInterval);
+                        crossfadeInterval = null;
+                        outEl.pause();
+                        outEl.currentTime = 0;
+                        outEl.volume = targetVol;
+                        inEl.volume = targetVol;
+                        isCrossfading = false;
+                    }
+                }, 50);
+            }).catch((err) => {
+                console.warn('Crossfade non avviato, uso cambio normale:', err);
+                isCrossfading = false;
+            });
+        }
 
         function showLoadingState() {
             document.getElementById('m-play-icon').className = 'fas fa-spinner fa-spin';
@@ -1800,7 +1986,7 @@
             if (!audioCtx) {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
                 audioCtx = new AudioContext();
-                audioSource = audioCtx.createMediaElementSource(audio);
+                audioSource = audioCtx.createMediaElementSource(audioA);
 
                 eqLow = audioCtx.createBiquadFilter();
                 eqLow.type = 'lowshelf';
@@ -1819,6 +2005,10 @@
                 eqLow.connect(eqMid);
                 eqMid.connect(eqHigh);
                 eqHigh.connect(audioCtx.destination);
+                try {
+                    audioSourceB = audioCtx.createMediaElementSource(audioB);
+                    audioSourceB.connect(eqLow);
+                } catch (e) { console.warn('Secondo deck EQ non collegato:', e); }
             }
         }
 
@@ -1895,83 +2085,21 @@
             
             // In sviluppo locale disattiviamo il vecchio Service Worker: può conservare
             // richieste/codice obsoleti e generare errori fetch non gestiti.
+            const cfToggle = document.getElementById('crossfade-toggle');
+            if (cfToggle) cfToggle.checked = crossfadeEnabled;
+            attachAudioEvents(audioA);
+            attachAudioEvents(audioB);
+
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.getRegistrations()
                     .then(registrations => registrations.forEach(registration => registration.unregister()))
                     .catch(err => console.warn('Impossibile rimuovere il Service Worker:', err));
             }
 
-            audio.onloadstart = () => showLoadingState();
-            audio.onwaiting = () => showLoadingState();
-            audio.onerror = () => {
-                const mediaError = audio.error;
-                console.error('Errore riproduzione audio:', mediaError ? { code: mediaError.code, message: mediaError.message } : 'errore sconosciuto');
-
-                const candidates = window.__pipedAudioCandidates || [];
-                const currentId = currentQueue[currentIndex] && currentQueue[currentIndex].id;
-                if (candidates.length && window.__pipedSongId === currentId && window.__pipedAudioCandidateIndex < candidates.length - 1) {
-                    window.__pipedAudioCandidateIndex++;
-                    const next = candidates[window.__pipedAudioCandidateIndex];
-                    console.warn('Provo il prossimo stream Piped:', next.format, next.mimeType);
-                    audio.src = next.url;
-                    audio.load();
-                    audio.play().then(() => showPlayingState()).catch(() => showPausedState());
-                    return;
-                }
-                // Se tutti gli URL audio di un'istanza falliscono, prova un'altra istanza Piped.
-                const song = currentQueue[currentIndex];
-                if (song && song.isYouTube && song.videoId && !window.__pipedSwitchingInstance) {
-                    window.__pipedSwitchingInstance = true;
-                    retryPipedOnAnotherInstance(song).finally(() => { window.__pipedSwitchingInstance = false; });
-                    return;
-                }
-                showPausedState();
-            };
-            audio.oncanplay = () => {
-                if (!audio.paused) showPlayingState();
-            };
-            audio.onplaying = () => {
-                showPlayingState();
-                if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-            };
-            audio.onpause = () => {
-                showPausedState();
-                if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-            };
-
             // Ripristina la catena EQ/audio dopo sospensioni del browser o cambio traccia in background.
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden && !audio.paused) resumeAudioContextIfNeeded();
             });
-
-            audio.ontimeupdate = () => {
-                const nowTime = Number(audio.currentTime) || 0;
-                const delta = nowTime - lastTrackedAudioTime;
-                if (!audio.paused && delta > 0 && delta <= 3) recordListeningSeconds(delta);
-                lastTrackedAudioTime = nowTime;
-                if (!audio.duration || isNaN(audio.duration)) return;
-                const pct = (audio.currentTime / audio.duration) * 100;
-                document.getElementById('progress-bar').style.width = pct + '%';
-                document.getElementById('current-time').innerText = formatTime(audio.currentTime);
-                document.getElementById('total-duration').innerText = formatTime(audio.duration);
-
-                if (syncedLyrics.length > 0) {
-                    updateLyricsHighlight(audio.currentTime);
-                }
-            };
-
-            audio.onended = () => {
-                if (isLoop) {
-                    audio.currentTime = 0;
-                    audio.play().catch(() => {});
-                    return;
-                }
-                if (currentQueue.length > 0) {
-                    currentIndex = (currentIndex + 1) % currentQueue.length;
-                    fadeInOnNextPlay = false;
-                    prepareAndPlaySong({ instant: true });
-                }
-            };
 
             history.replaceState({ page: 'home' }, '', '');
             window.onpopstate = (event) => {
@@ -2814,6 +2942,12 @@
             if (!currentQueue.length) return;
             clearInterval(songTransitionInterval);
             songTransitionInterval = null;
+            if (crossfadeInterval) {
+                clearInterval(crossfadeInterval);
+                crossfadeInterval = null;
+                isCrossfading = false;
+                inactiveAudio.pause();
+            }
 
             if (instant || document.hidden) {
                 currentIndex = index;
