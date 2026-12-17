@@ -857,6 +857,213 @@
             -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
             border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
         }
+
+        /* === CLEAN SPOTIFY-STYLE PLAYER LAYOUT === */
+        #player-view {
+            justify-content: space-between;
+            padding: max(18px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)) !important;
+            gap: clamp(10px, 1.8vh, 18px) !important;
+        }
+        #player-view .p-top-bar {
+            width: 100%;
+            max-width: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 42px;
+        }
+        .p-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.16);
+            background: rgba(255,255,255,.08);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform .18s ease, background .2s ease;
+        }
+        .p-icon-btn:active { transform: scale(.92); background: rgba(255,255,255,.16); }
+        .p-now-playing-label {
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.68);
+        }
+        #player-view .p-album-art {
+            width: min(76vw, 36dvh, 340px) !important;
+            max-height: 36dvh !important;
+            border-radius: 26px !important;
+            margin: 2px auto !important;
+        }
+        .p-track-header {
+            width: 100%;
+            max-width: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 2px;
+        }
+        .p-track-meta {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+        }
+        .p-track-meta #p-title {
+            margin: 0 0 3px !important;
+            font-size: 1.4rem !important;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .p-track-meta #p-artist {
+            margin: 0 !important;
+            font-size: .92rem !important;
+            color: var(--text-dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .p-fav-inline {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.12);
+            background: rgba(255,255,255,.06);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform .18s ease, background .2s ease;
+        }
+        .p-fav-inline:active { transform: scale(.88); }
+        #player-view .p-controls {
+            width: 100%;
+            max-width: 550px;
+            margin: 2px auto 0 !important;
+        }
+        #player-view .volume-container {
+            width: 100%;
+            max-width: 550px;
+            margin: 0 auto !important;
+            opacity: .88;
+        }
+        .p-footer-bar {
+            width: 100%;
+            max-width: 550px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 2px;
+        }
+        .p-footer-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,.14);
+            background: rgba(255,255,255,.07);
+            color: #fff;
+            font-family: inherit;
+            font-size: .78rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: transform .18s ease, background .2s ease;
+        }
+        .p-footer-pill:active { transform: scale(.94); background: rgba(255,255,255,.14); }
+        .p-footer-next {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 8px 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,.12);
+            background: rgba(255,255,255,.05);
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .p-footer-next-label {
+            font-size: .62rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+        .p-footer-next #next-song-title {
+            width: 100%;
+            font-size: .78rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #fff;
+        }
+        .sheet-handle {
+            width: 42px;
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255,255,255,.22);
+            margin: -8px auto 16px;
+        }
+        .player-more-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .player-more-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,.10);
+            background: rgba(255,255,255,.05);
+            color: #fff;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background .2s ease, transform .15s ease;
+        }
+        .player-more-item:active { transform: scale(.98); background: rgba(255,255,255,.12); }
+        .player-more-item i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.15rem;
+            color: var(--text-main);
+        }
+        .player-more-item strong {
+            display: block;
+            font-size: .92rem;
+            margin-bottom: 2px;
+        }
+        .player-more-item span {
+            display: block;
+            font-size: .76rem;
+            color: var(--text-dim);
+        }
     </style>
 </head>
 <body onload="init()">
@@ -1096,25 +1303,26 @@
         <div id="player-bg-layer-b" class="player-bg-layer" aria-hidden="true"></div>
         <div id="player-bg-overlay" aria-hidden="true"></div>
         <div class="p-top-bar">
-            <i class="fas fa-times" onclick="history.back()" title="Chiudi player" aria-label="Chiudi player" style="font-size: 1.35rem; cursor:pointer;"></i>
-            
-            <div class="p-top-actions">
-                <i id="p-sleep-btn" class="far fa-clock" onclick="openSleepTimer()" title="Timer di spegnimento" aria-label="Timer di spegnimento"></i>
-                <i id="p-queue-btn" class="fas fa-list-ol" onclick="openInteractiveQueue()" title="Coda di riproduzione" aria-label="Coda di riproduzione"></i>
-                <i id="p-lyrics-btn" class="fal fa-quote-right" onclick="fetchLyrics()" title="Testo della canzone"></i>
-                <i id="p-notes-btn" class="far fa-comment-dots" onclick="openTrackNotes()" title="Note e commenti"></i>
-                <i id="p-fav-btn" class="fas fa-heart" onclick="toggleCurrentFavorite()"></i>
-                <i class="fab fa-instagram" onclick="shareToInstagramStory()" style="color: #e1306c !important;"></i>
-                <i class="fal fa-download" id="p-download-btn" onclick="downloadCurrentSong()" style="color:var(--primary-purple) !important;"></i>
-            </div>
+            <button type="button" class="p-icon-btn" onclick="history.back()" title="Chiudi player" aria-label="Chiudi player">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="p-now-playing-label">In riproduzione</div>
+            <button type="button" class="p-icon-btn" onclick="openSheet('player-more')" title="Altre opzioni" aria-label="Altre opzioni">
+                <i class="fas fa-ellipsis-h"></i>
+            </button>
         </div>
 
         <img id="p-img" class="p-album-art" src="" crossorigin="anonymous">
         <div id="youtube-fallback" aria-label="Player YouTube"></div>
         <p id="youtube-fallback-note">Riproduzione tramite YouTube: potrebbero comparire annunci. Usa i controlli del video.</p>
-        <div style="text-align: center; width:100%;">
-            <h2 id="p-title" style="margin:10px 0 2px; font-size: 1.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></h2>
-            <p id="p-artist" style="color: var(--text-dim); margin-bottom: 0; font-size: 0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></p>
+        <div class="p-track-header">
+            <div class="p-track-meta">
+                <h2 id="p-title"></h2>
+                <p id="p-artist"></p>
+            </div>
+            <button type="button" class="p-fav-inline" id="p-fav-inline-btn" onclick="toggleCurrentFavorite()" title="Aggiungi ai Preferiti" aria-label="Aggiungi ai Preferiti">
+                <i id="p-fav-btn" class="fas fa-heart"></i>
+            </button>
         </div>
 
         <div style="width:100%;">
@@ -1144,16 +1352,57 @@
             <button id="loop-btn" onclick="toggleLoop()" style="background:none; border:none; color:var(--text-dim); font-size:1.2rem; cursor:pointer;"><i class="fas fa-redo-alt"></i></button>
         </div>
 
-        <!-- Prossima Canzone nella Coda -->
-        <div class="up-next-card" onclick="openInteractiveQueue()">
-            <span style="font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase;">Prossimo:</span>
-            <span id="next-song-title" style="font-size: 0.85rem; font-weight: 600; text-align: right; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;">--</span>
+        <div class="p-footer-bar">
+            <button type="button" class="p-footer-pill" id="p-lyrics-btn" onclick="fetchLyrics()" title="Testo della canzone">
+                <i class="fal fa-quote-right"></i><span>Testo</span>
+            </button>
+            <button type="button" class="p-footer-next" onclick="openInteractiveQueue()" title="Coda di riproduzione">
+                <span class="p-footer-next-label">Prossimo</span>
+                <span id="next-song-title">--</span>
+            </button>
+            <button type="button" class="p-footer-pill" id="p-queue-btn" onclick="openInteractiveQueue()" title="Coda di riproduzione">
+                <i class="fas fa-list-ol"></i><span>Coda</span>
+            </button>
         </div>
     </div>
 
     <!-- OVERLAYS & SHEETS -->
     <div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
     <div class="bottom-sheet" id="sheet-add"><h3 style="margin-top:0">Aggiungi a...</h3><div id="playlist-options"></div></div>
+    <div class="bottom-sheet" id="sheet-player-more">
+        <div class="sheet-handle"></div>
+        <h3 style="margin:0 0 14px;">Opzioni brano</h3>
+        <div class="player-more-list">
+            <button type="button" class="player-more-item" onclick="closeAllSheets(); openSleepTimer();">
+                <i id="p-sleep-btn" class="far fa-clock"></i>
+                <div>
+                    <strong>Timer di spegnimento</strong>
+                    <span>Metti in pausa automaticamente la musica</span>
+                </div>
+            </button>
+            <button type="button" class="player-more-item" onclick="closeAllSheets(); openTrackNotes();">
+                <i id="p-notes-btn" class="far fa-comment-dots"></i>
+                <div>
+                    <strong>Note sul brano</strong>
+                    <span>Leggi o scrivi un commento</span>
+                </div>
+            </button>
+            <button type="button" class="player-more-item" onclick="closeAllSheets(); shareToInstagramStory();">
+                <i class="fab fa-instagram" style="color:#e1306c;"></i>
+                <div>
+                    <strong>Condividi su Instagram</strong>
+                    <span>Crea una storia con copertina e titolo</span>
+                </div>
+            </button>
+            <button type="button" class="player-more-item" onclick="closeAllSheets(); downloadCurrentSong();">
+                <i class="fal fa-download" id="p-download-btn" style="color:#c084fc;"></i>
+                <div>
+                    <strong>Scarica brano</strong>
+                    <span>Salva il file audio sul dispositivo</span>
+                </div>
+            </button>
+        </div>
+    </div>
     <div class="bottom-sheet" id="sheet-create">
         <h3 style="margin-top:0">Crea Playlist</h3>
         <input type="text" id="new-p-name" style="width:100%; background:rgba(255,255,255,0.08); border:1px solid var(--primary-purple); padding:16px; border-radius:14px; color:white; margin-bottom:15px; font-family:inherit;" placeholder="Nome playlist...">
